@@ -29,12 +29,6 @@ interface BudgetRow {
   monthly_limit: number
 }
 
-const standardCategories = [
-  'Groceries', 'Food & Eating Out', 'Vehicle & Fuel', 'Bills & Utilities', 'Housing',
-  'Shopping & Personal', 'Health', 'Entertainment & Subscriptions', 'EMI & Loan Repayment',
-  'Family & Gifts', 'Other',
-]
-
 const router = Router()
 
 const getSummary = db.prepare(`
@@ -117,7 +111,7 @@ router.get('/', (request, response) => {
   const budgets = getBudgets.all(month) as BudgetRow[]
   const spendingMap = new Map(spendingByCategory.map((row) => [row.category, row.amount]))
   const budgetMap = new Map(budgets.map((row) => [row.category, row]))
-  const categories = [...new Set([...standardCategories, ...spendingMap.keys(), ...budgetMap.keys()])]
+  const categories = [...new Set([...spendingMap.keys(), ...budgetMap.keys()])]
   const budgetProgress = categories.map((category) => {
     const spent = spendingMap.get(category) ?? 0
     const budgetRow = budgetMap.get(category)

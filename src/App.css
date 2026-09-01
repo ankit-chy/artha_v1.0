@@ -419,12 +419,12 @@
 }
 
 .summary-grid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
   margin-bottom: 16px;
 }
 
 .analytics-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   margin-bottom: 16px;
 }
 
@@ -469,7 +469,7 @@
 
 .budget-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 12px;
   margin-top: 14px;
 }
@@ -533,14 +533,22 @@
 
 .budget-form {
   display: flex;
+  align-items: end;
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 10px;
 }
 
+.budget-form label {
+  display: grid;
+  flex: 1 1 170px;
+  gap: 5px;
+  color: var(--text-h);
+  font-size: 14px;
+}
+
 .budget-form input {
-  min-width: 120px;
-  flex: 1;
+  min-width: 0;
 }
 
 .savings-goals-section {
@@ -567,7 +575,7 @@
 
 .goals-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 12px;
 }
 
@@ -747,13 +755,6 @@
 }
 
 @media (max-width: 800px) {
-  .summary-grid,
-  .analytics-grid,
-  .budget-grid,
-  .goals-grid {
-    grid-template-columns: 1fr;
-  }
-
   .section-heading {
     align-items: start;
     flex-direction: column;
@@ -1263,6 +1264,7 @@
     align-items: stretch;
     flex-direction: column;
   }
+
 }
 
 @media (max-width: 480px) {
@@ -1271,5 +1273,368 @@
     grid-template-columns: minmax(100px, 1fr) auto 54px;
     gap: 7px;
     font-size: 12px;
+  }
+}
+
+/* Responsive application audit */
+.app-shell,
+.app-shell main,
+.dashboard-section,
+.transaction-workspace,
+.data-workspace,
+.app-section,
+.analytics-card,
+.budget-card,
+.goal-card,
+.receipt-preview,
+.restore-preview {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.section-tabs {
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+}
+
+.section-tabs button {
+  white-space: nowrap;
+}
+
+.export-actions,
+.duplicate-actions,
+.bulk-actions,
+.goal-heading > div:last-child,
+.modal-actions {
+  flex-wrap: wrap;
+}
+
+.transaction-table-wrapper {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.import-preview-table {
+  min-width: 1800px;
+  table-layout: auto;
+}
+
+.recurring-table {
+  min-width: 1040px;
+  table-layout: auto;
+}
+
+.import-preview-table th,
+.import-preview-table td,
+.recurring-table th,
+.recurring-table td {
+  width: auto;
+}
+
+.receipt-preview,
+.restore-preview,
+.duplicate-warning,
+.destructive-warning {
+  overflow-wrap: anywhere;
+}
+
+.receipt-preview img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+}
+
+.goal-card,
+.budget-card {
+  overflow: hidden;
+}
+
+.goal-heading,
+.recent-transactions li,
+.budget-card-heading {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.goal-heading > div:first-child,
+.recent-transactions li > span,
+.budget-card-heading strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.goal-create-form input,
+.goal-edit-form input,
+.goal-progress-form input,
+.budget-form label {
+  min-width: 0;
+}
+
+.backup-upload input[type="file"] {
+  flex: 1 1 240px;
+}
+
+.restore-confirmation,
+.restore-preview > label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+@media (max-width: 1024px) {
+  .app-shell {
+    padding-inline: 20px;
+  }
+
+  .chart-breakdown-layout {
+    grid-template-columns: minmax(240px, 0.8fr) minmax(280px, 1.2fr);
+    gap: 16px;
+  }
+
+  .edit-transaction-form {
+    grid-template-columns: repeat(2, minmax(180px, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .app-shell {
+    padding-inline: 16px;
+    padding-bottom: 36px;
+  }
+
+  .dashboard-section,
+  .transaction-workspace,
+  .data-workspace {
+    margin-top: 18px;
+  }
+
+  .app-section {
+    padding: 16px;
+  }
+
+  .section-heading {
+    align-items: stretch;
+  }
+
+  .month-selector {
+    width: min(100%, 240px);
+  }
+
+  .chart-breakdown-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .chart-container,
+  .breakdown-chart,
+  .payment-method-chart {
+    min-width: 0;
+    height: 250px;
+  }
+
+  .receipt-edit-form {
+    grid-template-columns: 1fr;
+  }
+
+  .goal-create-form,
+  .goal-edit-form,
+  .goal-progress-form {
+    align-items: stretch;
+  }
+
+  .goal-create-form > *,
+  .goal-edit-form > * {
+    flex: 1 1 190px;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-shell {
+    padding-inline: 12px;
+    padding-bottom: 28px;
+  }
+
+  .app-header {
+    min-height: 70px;
+    gap: 12px;
+  }
+
+  .brand h1 {
+    font-size: clamp(28px, 9vw, 34px);
+  }
+
+  .brand p {
+    font-size: 13px;
+  }
+
+  .theme-toggle {
+    flex: 0 0 42px;
+  }
+
+  .section-tabs {
+    margin-inline: -4px;
+    padding: 9px 4px;
+  }
+
+  .section-tabs button {
+    min-height: 42px;
+    padding-inline: 11px;
+  }
+
+  .app-section,
+  .analytics-card,
+  .summary-card,
+  .budget-card,
+  .goal-card,
+  .receipt-preview,
+  .restore-preview {
+    padding: 14px;
+  }
+
+  .transaction-form,
+  .filters,
+  .receipt-edit-form,
+  .edit-transaction-form {
+    grid-template-columns: 1fr;
+  }
+
+  .filters .filter-search,
+  .filters .filter-month,
+  .filters .filter-payment-method {
+    min-width: 0;
+  }
+
+  .transaction-comments-field {
+    grid-column: auto;
+  }
+
+  .transaction-form > button,
+  .clear-filters {
+    width: 100%;
+  }
+
+  .export-actions,
+  .bulk-actions,
+  .bulk-actions-primary,
+  .transaction-list-footer,
+  .transaction-list-footer > div,
+  .backup-upload,
+  .import-section form,
+  .receipt-section > form,
+  .modal-actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .export-actions button,
+  .bulk-actions button,
+  .transaction-list-footer button,
+  .backup-upload button,
+  .import-section form > button,
+  .receipt-section > form > button,
+  .modal-actions button {
+    width: 100%;
+  }
+
+  .reset-columns {
+    margin-left: 0;
+  }
+
+  .import-section form > select,
+  .import-section form > input,
+  .receipt-section > form > input,
+  .backup-upload input[type="file"] {
+    width: 100%;
+    min-width: 0;
+    flex-basis: auto;
+  }
+
+  .breakdown-header {
+    display: none;
+  }
+
+  .breakdown-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 10px;
+    padding-block: 9px;
+  }
+
+  .breakdown-row > span:last-child {
+    grid-column: 2;
+    color: var(--text);
+  }
+
+  .breakdown-row > strong {
+    align-self: end;
+  }
+
+  .chart-container,
+  .breakdown-chart,
+  .payment-method-chart {
+    height: 230px;
+  }
+
+  .recent-transactions li {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .recent-transactions .amount {
+    align-self: flex-end;
+  }
+
+  .goal-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .goal-heading > div:last-child,
+  .goal-create-form,
+  .goal-edit-form,
+  .goal-progress-form,
+  .budget-form {
+    width: 100%;
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .goal-heading button,
+  .goal-create-form button,
+  .goal-edit-form button,
+  .goal-progress-form button,
+  .budget-form button {
+    width: 100%;
+  }
+
+  .goal-amounts {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .modal-backdrop {
+    align-items: end;
+    padding: 0;
+  }
+
+  .edit-transaction-dialog {
+    width: 100%;
+    max-height: 96svh;
+    padding: 16px 12px;
+    border-radius: 14px 14px 0 0;
+  }
+
+  .modal-actions {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 380px) {
+  .goal-amounts {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-card strong {
+    font-size: 21px;
   }
 }

@@ -87,6 +87,8 @@ export const api = {
     list: (month: string) => requestJson<Budget[]>(`/budgets?month=${encodeURIComponent(month)}`),
     save: (category: string, monthlyLimit: number, month: string) =>
       requestJson<Budget>("/budgets", jsonOptions("PUT", { category, monthly_limit: monthlyLimit, month }), "Could not save budget."),
+    update: (id: number, category: string, monthlyLimit: number) =>
+      requestJson<Budget>(`/budgets/${id}`, jsonOptions("PUT", { category, monthly_limit: monthlyLimit }), "Could not update budget."),
     remove: (id: number) => requestEmpty(`/budgets/${id}`, { method: "DELETE" }, "Could not delete budget."),
   },
   goals: {

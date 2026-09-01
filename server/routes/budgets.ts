@@ -27,6 +27,14 @@ const getBudget = db.prepare(`
   FROM budgets
   WHERE category = ? AND month = ?
 `)
+const getBudgetById = db.prepare(`
+  SELECT id, category, monthly_limit, month, created_at
+  FROM budgets
+  WHERE id = ?
+`)
+const updateBudget = db.prepare(`
+  UPDATE budgets SET category = @category, monthly_limit = @monthly_limit WHERE id = @id
+`)
 
 const deleteBudget = db.prepare('DELETE FROM budgets WHERE id = ?')
 
@@ -63,6 +71,37 @@ router.put('/', (request, response) => {
 
   upsertBudget.run({ category, monthly_limit: monthlyLimit, month })
   response.json(getBudget.get(category, month))
+})
+
+router.put('/:id', (request, response) => {
+  const id = Number(request.params.id)
+  const body = (request.body ?? {}) as BudgetInput
+  const category = typeof body.category === 'string' ? body.category.trim() : ''
+  const monthlyLimit = typeof body.monthly_limit === 'number' ? body.monthly_limit : Number.NaN
+
+  if (!Number.isSafeInteger(id) || id <= 0) {
+    response.status(400).json({ error: 'id must be a positive integer' })
+    return
+  }
+  if (!category || category.length > 100) {
+    response.status(400).json({ error: 'category is required and must be at most 100 characters' })
+    return
+  }
+  if (!Number.isFinite(monthlyLimit) || monthlyLimit <= 0) {
+    response.status(400).json({ error: 'monthly_limit must be a positive number' })
+    return
+  }
+  if (!getBudgetById.get(id)) {
+    response.status(404).json({ error: 'budget not found' })
+    return
+  }
+
+  try {
+    updateBudget.run({ id, category, monthly_limit: monthlyLimit })
+    response.json(getBudgetById.get(id))
+  } catch {
+    response.status(409).json({ error: 'A budget already exists for this category and month.' })
+  }
 })
 
 router.delete('/:id', (request, response) => {

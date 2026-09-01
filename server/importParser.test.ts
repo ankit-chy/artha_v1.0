@@ -138,10 +138,12 @@ test('HTTP import duplicates are account-aware and bulk delete is atomic', async
   legacyDatabase.close()
   const [
     { default: transactionsRouter }, { default: importRouter }, { default: backupRouter },
-    { default: exportRouter }, { default: analyticsRouter }, { default: receiptsRouter }, { default: db },
+    { default: exportRouter }, { default: analyticsRouter }, { default: receiptsRouter },
+    { default: budgetsRouter }, { default: db },
   ] = await Promise.all([
     import('./routes/transactions.js'), import('./routes/import.js'), import('./routes/backup.js'),
-    import('./routes/export.js'), import('./routes/analytics.js'), import('./routes/receipts.js'), import('./db.js'),
+    import('./routes/export.js'), import('./routes/analytics.js'), import('./routes/receipts.js'),
+    import('./routes/budgets.js'), import('./db.js'),
   ])
   const app = express()
   app.use(express.json())
@@ -151,6 +153,7 @@ test('HTTP import duplicates are account-aware and bulk delete is atomic', async
   app.use('/api/export', exportRouter)
   app.use('/api/analytics', analyticsRouter)
   app.use('/api/receipts', receiptsRouter)
+  app.use('/api/budgets', budgetsRouter)
   const server = app.listen(0, '127.0.0.1')
   await new Promise<void>((resolve) => server.once('listening', resolve))
   const address = server.address()
@@ -298,6 +301,23 @@ test('HTTP import duplicates are account-aware and bulk delete is atomic', async
     const afterBulkDelete = await (await fetch(`${origin}/api/transactions`)).json() as Array<{ merchant: string; comments: string }>
     assert.equal(afterBulkDelete.length, 4)
     assert.equal(afterBulkDelete.find((row) => row.merchant === 'Receipt Merchant')?.comments, 'Paid for parents')
+
+    const legacyBudgetResponse = await fetch(`${origin}/api/budgets`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ category: 'Food and Dine', monthly_limit: 2000, month: '2026-07' }),
+    })
+    assert.equal(legacyBudgetResponse.status, 200)
+    const legacyBudget = await legacyBudgetResponse.json() as { id: number; category: string }
+    assert.equal(legacyBudget.category, 'Food and Dine')
+    const updatedBudgetResponse = await fetch(`${origin}/api/budgets/${legacyBudget.id}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ category: 'Food & Eating Out', monthly_limit: 2500 }),
+    })
+    assert.equal(updatedBudgetResponse.status, 200)
+    const updatedBudget = await updatedBudgetResponse.json() as { id: number; category: string; monthly_limit: number }
+    assert.equal(updatedBudget.id, legacyBudget.id)
+    assert.equal(updatedBudget.category, 'Food & Eating Out')
+    assert.equal(updatedBudget.monthly_limit, 2500)
 
     const analyticsResponse = await fetch(`${origin}/api/analytics?month=2026-07`)
     assert.equal(analyticsResponse.status, 200)
