@@ -53,7 +53,7 @@ function App() {
   const markTransactionsChanged = () => setTransactionRefreshToken((current) => current + 1);
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${activeSection}-page`}>
       <header className="app-header">
         <div className="brand">
           <h1>Artha</h1>

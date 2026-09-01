@@ -175,10 +175,12 @@ function TransactionList({ transactions, loading, onDeleted, onBulkDeleted, onUp
 
   return (
     <section id="transactions" className="app-section">
-      <h2>Transactions</h2>
-      <div className="export-actions">
-        <button type="button" disabled={exporting} onClick={() => void exportCsv(true)}>{exporting ? "Exporting..." : "Export CSV"}</button>
-        <button type="button" disabled={exporting} onClick={() => void exportCsv(false)}>Export All</button>
+      <div className="transactions-heading-row">
+        <h2>Transactions</h2>
+        <div className="export-actions">
+          <button type="button" disabled={exporting} onClick={() => void exportCsv(true)}>{exporting ? "Exporting..." : "Export CSV"}</button>
+          <button type="button" disabled={exporting} onClick={() => void exportCsv(false)}>Export All</button>
+        </div>
       </div>
       <div className="filters" aria-label="Transaction filters">
         <input className="filter-search" type="search" placeholder="Search merchant or comments" aria-label="Search merchant or comments" value={search} onChange={(event) => { setSearch(event.target.value); setVisibleCount(PAGE_SIZE); }} />

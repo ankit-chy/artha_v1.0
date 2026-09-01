@@ -532,23 +532,36 @@
 }
 
 .budget-form {
-  display: flex;
-  align-items: end;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: block;
   margin-top: 10px;
 }
 
-.budget-form label {
-  display: grid;
-  flex: 1 1 170px;
-  gap: 5px;
+.budget-form-label {
+  display: block;
+  margin-bottom: 5px;
   color: var(--text-h);
   font-size: 14px;
 }
 
-.budget-form input {
+.budget-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.budget-controls input {
   min-width: 0;
+}
+
+.budget-controls button {
+  width: auto;
+  white-space: nowrap;
+}
+
+.budget-controls .danger-button {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, var(--border));
 }
 
 .savings-goals-section {
@@ -1593,8 +1606,7 @@
   .goal-heading > div:last-child,
   .goal-create-form,
   .goal-edit-form,
-  .goal-progress-form,
-  .budget-form {
+  .goal-progress-form {
     width: 100%;
     align-items: stretch;
     flex-direction: column;
@@ -1603,8 +1615,19 @@
   .goal-heading button,
   .goal-create-form button,
   .goal-edit-form button,
-  .goal-progress-form button,
-  .budget-form button {
+  .goal-progress-form button {
+    width: 100%;
+  }
+
+  .budget-controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .budget-controls input {
+    grid-column: 1 / -1;
+  }
+
+  .budget-controls button {
     width: 100%;
   }
 
@@ -1636,5 +1659,258 @@
 
   .summary-card strong {
     font-size: 21px;
+  }
+}
+
+/* Compact density for Transactions and Planning only */
+.transactions-page .app-header,
+.planning-page .app-header {
+  min-height: 72px;
+  padding-block: 6px;
+}
+
+.transactions-page .section-tabs,
+.planning-page .section-tabs {
+  padding-block: 8px;
+}
+
+.transactions-page .transaction-workspace,
+.planning-page .dashboard-section {
+  margin-top: 14px;
+}
+
+.transactions-page .app-section {
+  margin-bottom: 10px;
+  padding: 14px 16px;
+}
+
+.transactions-page .app-section h2 {
+  margin: 0 0 8px;
+  font-size: 21px;
+}
+
+.transactions-page .transaction-form {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px 10px;
+}
+
+.transactions-page .transaction-form label {
+  gap: 3px;
+  font-size: 13px;
+}
+
+.transactions-page .transaction-comments-field {
+  grid-column: auto;
+}
+
+.transactions-page .transaction-form input,
+.transactions-page .transaction-form select,
+.transactions-page .transaction-form button,
+.transactions-page .filters input,
+.transactions-page .filters select,
+.transactions-page .filters button {
+  min-height: 36px;
+  padding-block: 6px;
+  font-size: 14px;
+}
+
+.transactions-page .transaction-form textarea {
+  min-height: 46px;
+  height: 46px;
+  padding-block: 6px;
+  font-size: 14px;
+}
+
+.transactions-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.transactions-page .transactions-heading-row h2,
+.transactions-page .export-actions {
+  margin-bottom: 0;
+}
+
+.transactions-page .export-actions button,
+.transactions-page .bulk-actions button,
+.transactions-page .transaction-list-footer button {
+  min-height: 34px;
+  padding: 5px 9px;
+  font-size: 13px;
+}
+
+.transactions-page .filters {
+  gap: 7px;
+  margin-bottom: 9px;
+}
+
+.transactions-page .bulk-actions {
+  gap: 7px;
+  margin: 7px 0;
+  font-size: 13px;
+}
+
+.transactions-page .transaction-table {
+  font-size: 14px;
+}
+
+.transactions-page .transaction-table th,
+.transactions-page .transaction-table td {
+  padding: 6px;
+}
+
+.transactions-page .transaction-table th {
+  font-size: 13px;
+}
+
+.transactions-page .transaction-meta,
+.transactions-page .transaction-comment {
+  margin-top: 2px;
+  font-size: 12px;
+}
+
+.transactions-page .row-actions {
+  gap: 4px;
+}
+
+.transactions-page .row-actions button {
+  min-height: 30px;
+  padding: 3px 7px;
+  font-size: 12px;
+}
+
+.transactions-page .transaction-list-footer {
+  margin-top: 9px;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.planning-page .budget-section {
+  margin-top: 0;
+}
+
+.budget-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.budget-section-heading .month-selector {
+  width: 190px;
+}
+
+.planning-page .budget-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 0;
+}
+
+.planning-page .budget-card {
+  padding: 11px 12px;
+}
+
+.planning-page .budget-card-heading {
+  align-items: baseline;
+}
+
+.planning-page .budget-card p {
+  margin-top: 4px;
+  font-size: 14px;
+}
+
+.planning-page .budget-status,
+.planning-page .budget-card small,
+.planning-page .budget-form-label {
+  font-size: 12px;
+}
+
+.planning-page .budget-progress {
+  height: 6px;
+  margin: 6px 0 4px;
+}
+
+.planning-page .budget-form {
+  margin-top: 7px;
+}
+
+.planning-page .budget-form-label {
+  margin-bottom: 3px;
+}
+
+.planning-page .budget-controls {
+  gap: 6px;
+}
+
+.planning-page .budget-controls input,
+.planning-page .budget-controls button {
+  min-height: 34px;
+  padding-block: 5px;
+  font-size: 13px;
+}
+
+.planning-page .recurring-section,
+.planning-page .savings-goals-section {
+  margin-block: 16px;
+}
+
+@media (max-width: 1000px) {
+  .transactions-page .transaction-form {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .planning-page .budget-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .transactions-page .transaction-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .transactions-heading-row,
+  .budget-section-heading {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+
+  .budget-section-heading .month-selector {
+    width: min(100%, 220px);
+  }
+
+  .planning-page .budget-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .transactions-page .app-section {
+    padding: 13px;
+  }
+
+  .transactions-page .transaction-form {
+    grid-template-columns: 1fr;
+  }
+
+  .transactions-heading-row {
+    flex-direction: column;
+  }
+
+  .transactions-page .transaction-form textarea {
+    min-height: 58px;
+    height: auto;
+  }
+
+  .budget-section-heading {
+    flex-direction: column;
+  }
+
+  .budget-section-heading .month-selector {
+    width: 100%;
   }
 }

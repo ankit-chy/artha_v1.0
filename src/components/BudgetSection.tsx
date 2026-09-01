@@ -3,7 +3,7 @@ import { api } from "../services/api";
 import { categories, type BudgetProgress } from "../types";
 import { formatCurrency } from "../utils";
 
-type BudgetSectionProps = { month: string; budgets: BudgetProgress[]; onChanged: () => void };
+type BudgetSectionProps = { month: string; budgets: BudgetProgress[]; onMonthChange: (month: string) => void; onChanged: () => void };
 
 const emptyProgress = (category: string): BudgetProgress => ({
   budgetId: null, category, spent: 0, budget: 0, remaining: 0, percentageUsed: 0, status: "within",
@@ -61,16 +61,19 @@ function BudgetCard({ month, budget, onChanged }: { month: string; budget: Budge
         ? <small>{budget.remaining >= 0 ? `${formatCurrency(budget.remaining)} remaining · ${budget.percentageUsed.toFixed(0)}% used` : `${formatCurrency(Math.abs(budget.remaining))} over budget · ${budget.percentageUsed.toFixed(0)}% used`}</small>
         : <small>No budget set</small>}
       <form className="budget-form" onSubmit={save}>
-        <label>Monthly Budget<input type="number" min="0.01" step="0.01" value={monthlyLimit} onChange={(event) => setMonthlyLimit(event.target.value)} required /></label>
-        <button type="submit" disabled={saving}>{saving ? "Saving..." : budget.budgetId !== null ? "Update" : "Set Budget"}</button>
-        {budget.budgetId !== null && <button type="button" disabled={saving} onClick={() => void remove()}>Delete</button>}
+        <label className="budget-form-label" htmlFor={`budget-${budget.category}`}>Monthly Budget</label>
+        <div className="budget-controls">
+          <input id={`budget-${budget.category}`} type="number" min="0.01" step="0.01" value={monthlyLimit} onChange={(event) => setMonthlyLimit(event.target.value)} required />
+          <button type="submit" disabled={saving}>{saving ? "Saving..." : budget.budgetId !== null ? "Update" : "Set Budget"}</button>
+          {budget.budgetId !== null && <button className="danger-button" type="button" disabled={saving} onClick={() => void remove()}>Delete</button>}
+        </div>
       </form>
       {error && <small role="alert">{error}</small>}
     </article>
   );
 }
 
-function BudgetSection({ month, budgets, onChanged }: BudgetSectionProps) {
+function BudgetSection({ month, budgets, onMonthChange, onChanged }: BudgetSectionProps) {
   const currentCategoryBudgets = useMemo(() => {
     const byCategory = new Map(budgets.map((budget) => [budget.category, budget]));
     return categories.map((category) => byCategory.get(category) ?? emptyProgress(category));
@@ -78,7 +81,10 @@ function BudgetSection({ month, budgets, onChanged }: BudgetSectionProps) {
 
   return (
     <section id="budgets" className="budget-section">
-      <div><h3>Category Budgets</h3><p>Monthly limits for {month}.</p></div>
+      <div className="budget-section-heading">
+        <h3>Category Budgets</h3>
+        <label className="month-selector">Month<input type="month" value={month} onChange={(event) => onMonthChange(event.target.value)} /></label>
+      </div>
       <div className="budget-grid">
         {currentCategoryBudgets.map((budget) => <BudgetCard key={`${month}-${budget.category}-${budget.budgetId}-${budget.budget}`} month={month} budget={budget} onChanged={onChanged} />)}
       </div>

@@ -83,16 +83,16 @@ function Dashboard({ refreshToken, view }: DashboardProps) {
 
   return (
     <section id="dashboard" className="dashboard-section">
-      <div className="section-heading">
+      {view === "overview" && <div className="section-heading">
         <div>
-          <h2>{view === "overview" ? "Overview" : "Planning"}</h2>
-          <p>{view === "overview" ? "Monthly overview of your persisted transactions." : "Budgets, recurring activity, and savings goals."}</p>
+          <h2>Overview</h2>
+          <p>Monthly overview of your persisted transactions.</p>
         </div>
         <label className="month-selector">
           Month
           <input type="month" value={month} onChange={(event) => setMonth(event.target.value)} />
         </label>
-      </div>
+      </div>}
 
       {loading ? (
         <p>Loading dashboard...</p>
@@ -124,6 +124,7 @@ function Dashboard({ refreshToken, view }: DashboardProps) {
           {view === "planning" && <BudgetSection
             month={month}
             budgets={analytics.budgetProgress}
+            onMonthChange={setMonth}
             onChanged={() => setBudgetRefreshToken((current) => current + 1)}
           />}
           {view === "overview" && <><div className="dashboard-analytics-stack">
