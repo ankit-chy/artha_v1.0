@@ -273,9 +273,14 @@ test('HTTP import duplicates are account-aware and bulk delete is atomic', async
 
     const analyticsResponse = await fetch(`${origin}/api/analytics?month=2026-07`)
     assert.equal(analyticsResponse.status, 200)
-    const analytics = await analyticsResponse.json() as { transactionCount: number; spendingByCategory: Array<{ category: string }> }
+    const analytics = await analyticsResponse.json() as {
+      transactionCount: number
+      spendingByCategory: Array<{ category: string }>
+      expensesByPaymentMethod: Array<{ paymentMethod: string; amount: number }>
+    }
     assert.equal(analytics.transactionCount, 4)
     assert.ok(analytics.spendingByCategory.some((row) => row.category === 'Groceries'))
+    assert.ok(analytics.expensesByPaymentMethod.some((row) => row.paymentMethod === 'UPI' && row.amount > 0))
 
     const csvResponse = await fetch(`${origin}/api/export/transactions.csv?payment_method=UPI&category2=Need`)
     assert.equal(csvResponse.status, 200)

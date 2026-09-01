@@ -10,6 +10,10 @@
   --social-bg: rgba(244, 243, 236, 0.5);
   --shadow:
     rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+  --surface: #ffffff;
+  --surface-secondary: #f8f7fa;
+  --input-bg: #ffffff;
+  --danger: #c93434;
 
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -28,6 +32,39 @@
   @media (max-width: 1024px) {
     font-size: 16px;
   }
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --text: #5f5869;
+  --text-h: #16121c;
+  --bg: #f6f4f8;
+  --surface: #ffffff;
+  --surface-secondary: #f8f7fa;
+  --input-bg: #ffffff;
+  --border: #ded9e4;
+  --code-bg: #f1eef4;
+  --accent: #7c3aed;
+  --accent-bg: rgba(124, 58, 237, 0.1);
+  --accent-border: rgba(124, 58, 237, 0.45);
+  --danger: #c93434;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --text: #aaa3b5;
+  --text-h: #f5f3f7;
+  --bg: #111016;
+  --surface: #1a181f;
+  --surface-secondary: #211e27;
+  --input-bg: #24212a;
+  --border: #393440;
+  --code-bg: #27232d;
+  --accent: #c084fc;
+  --accent-bg: rgba(192, 132, 252, 0.15);
+  --accent-border: rgba(192, 132, 252, 0.5);
+  --danger: #f87171;
+  --shadow: rgba(0, 0, 0, 0.45) 0 10px 24px -8px;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -64,6 +101,60 @@
 
 body {
   margin: 0;
+  min-width: 0;
+  background: var(--bg);
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+button,
+input,
+select,
+textarea {
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text-h);
+  background: var(--input-bg);
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 8px 10px;
+}
+
+input,
+select {
+  min-height: 40px;
+}
+
+textarea {
+  min-height: 72px;
+}
+
+button {
+  min-height: 38px;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
 }
 
 h1,

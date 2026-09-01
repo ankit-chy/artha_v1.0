@@ -13,13 +13,21 @@ interface CategoryRow {
   amount: number
 }
 
+interface PaymentMethodRow {
+  paymentMethod: string
+  amount: number
+}
+
 interface BudgetRow {
   id: number
   category: string
   monthly_limit: number
 }
 
-const standardCategories = ['Food', 'Shopping', 'Transport', 'Bills', 'Entertainment', 'Health', 'Salary', 'Other']
+const standardCategories = [
+  'Groceries', 'Food & Dining', 'Transport', 'Vehicle & Fuel', 'Bills & Utilities', 'Housing',
+  'Shopping & Personal', 'Health', 'Entertainment & Subscriptions', 'Travel', 'Family & Gifts', 'Other',
+]
 
 const router = Router()
 
@@ -38,6 +46,14 @@ const getSpendingByCategory = db.prepare(`
   WHERE type = 'expense' AND date >= ? AND date < ?
   GROUP BY category
   ORDER BY amount DESC, category ASC
+`)
+
+const getExpensesByPaymentMethod = db.prepare(`
+  SELECT payment_method AS paymentMethod, SUM(amount) AS amount
+  FROM transactions
+  WHERE type = 'expense' AND date >= ? AND date < ?
+  GROUP BY payment_method
+  ORDER BY amount DESC, payment_method ASC
 `)
 
 const getRecentTransactions = db.prepare(`
@@ -74,6 +90,10 @@ router.get('/', (request, response) => {
     category: row.category,
     amount: Number(row.amount),
   }))
+  const expensesByPaymentMethod = (getExpensesByPaymentMethod.all(start, end) as PaymentMethodRow[]).map((row) => ({
+    paymentMethod: row.paymentMethod || 'Unassigned',
+    amount: Number(row.amount),
+  }))
   const totalIncome = Number(summary.total_income)
   const totalExpenses = Number(summary.total_expenses)
   const budgets = getBudgets.all(month) as BudgetRow[]
@@ -106,6 +126,7 @@ router.get('/', (request, response) => {
     netBalance: totalIncome - totalExpenses,
     transactionCount: Number(summary.transaction_count),
     spendingByCategory,
+    expensesByPaymentMethod,
     topExpenseCategories: spendingByCategory.slice(0, 5),
     recentTransactions: getRecentTransactions.all(start, end),
     budgetProgress,

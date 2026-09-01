@@ -1,34 +1,16 @@
 export const categories = [
   "Groceries",
   "Food & Dining",
-  "Eating Out",
   "Transport",
-  "Fuel",
-  "Bike Care",
-  "Shopping",
-  "Personal Care",
-  "Health",
-  "Medical",
+  "Vehicle & Fuel",
   "Bills & Utilities",
-  "Rent",
-  "Entertainment",
+  "Housing",
+  "Shopping & Personal",
+  "Health",
+  "Entertainment & Subscriptions",
   "Travel",
-  "Education",
-  "Subscriptions",
-  "Gifts",
-  "Family",
-  "Home",
-  "Electronics",
-  "Insurance",
-  "Investment",
-  "Loan/EMI",
-  "Cash Withdrawal",
-  "Transfer",
-  "Salary",
+  "Family & Gifts",
   "Other",
-  // Legacy values remain selectable for existing data and budgets.
-  "Food",
-  "Bills",
 ] as const;
 
 export type Category = (typeof categories)[number];
@@ -114,6 +96,7 @@ export type ImportSummary = {
 };
 
 export type CategoryTotal = { category: string; amount: number };
+export type PaymentMethodTotal = { paymentMethod: string; amount: number };
 
 export type BudgetProgress = {
   budgetId: number | null;
@@ -140,6 +123,7 @@ export type Analytics = {
   netBalance: number;
   transactionCount: number;
   spendingByCategory: CategoryTotal[];
+  expensesByPaymentMethod: PaymentMethodTotal[];
   topExpenseCategories: CategoryTotal[];
   recentTransactions: Transaction[];
   budgetProgress: BudgetProgress[];

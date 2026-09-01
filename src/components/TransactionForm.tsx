@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from "react";
 import { api } from "../services/api";
-import { categories, category2Values, paymentMethods, type Category, type Transaction, type TransactionType } from "../types";
+import { category2Values, paymentMethods, type Transaction, type TransactionType } from "../types";
 import { getLocalDatePart } from "../utils";
 import AccountSelect from "./AccountSelect";
+import CategorySelect from "./CategorySelect";
 
 function TransactionForm({ onCreated }: { onCreated: (transaction: Transaction) => void }) {
   const [type, setType] = useState<TransactionType>("expense");
   const [amount, setAmount] = useState("");
   const [merchant, setMerchant] = useState("");
-  const [category, setCategory] = useState<Category>("Other");
+  const [category, setCategory] = useState("");
   const [date, setDate] = useState(() => getLocalDatePart(10));
   const [account, setAccount] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("Unassigned");
@@ -28,7 +29,7 @@ function TransactionForm({ onCreated }: { onCreated: (transaction: Transaction) 
         type,
         merchant: merchant.trim(),
         amount: Number(amount),
-        category,
+        category: category || "Unassigned",
         date,
         account: account.trim() || "Unassigned",
         payment_method: paymentMethod,
@@ -60,14 +61,12 @@ function TransactionForm({ onCreated }: { onCreated: (transaction: Transaction) 
         <label>Payment Method<select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)}>
           {paymentMethods.map((option) => <option key={option} value={option}>{option}</option>)}
         </select></label>
-        <label>Category 1<select value={category} onChange={(event) => setCategory(event.target.value as Category)}>
-          {categories.map((option) => <option key={option} value={option}>{option}</option>)}
-        </select></label>
+        <label>Category 1<CategorySelect value={category} onChange={setCategory} ariaLabel="Category 1" /></label>
         <label>Category 2<select value={category2} onChange={(event) => setCategory2(event.target.value)}>
           {category2Values.map((option) => <option key={option} value={option}>{option}</option>)}
         </select></label>
         <label>Date<input type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></label>
-        <label className="transaction-comments-field">Notes / Comments<textarea rows={2} maxLength={2000} placeholder="Optional note" value={comments} onChange={(event) => setComments(event.target.value)} /></label>
+        <label className="transaction-comments-field">Notes / Comments<textarea rows={2} maxLength={2000} placeholder="Add a note" value={comments} onChange={(event) => setComments(event.target.value)} /></label>
         <button type="submit" disabled={submitting}>{submitting ? "Adding..." : "Add"}</button>
       </form>
       {error && <p role="alert">{error}</p>}

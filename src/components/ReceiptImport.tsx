@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { api } from "../services/api";
-import { categories, category2Values, paymentMethods, type Category, type ReceiptPreview, type Transaction, type TransactionInput, type TransactionType } from "../types";
+import { category2Values, paymentMethods, type ReceiptPreview, type Transaction, type TransactionInput, type TransactionType } from "../types";
 import AccountSelect from "./AccountSelect";
+import CategorySelect from "./CategorySelect";
 
 function ReceiptImport({ onCreated }: { onCreated: (transaction: Transaction) => void }) {
   const [file, setFile] = useState<File | null>(null);
@@ -116,7 +117,7 @@ function ReceiptImport({ onCreated }: { onCreated: (transaction: Transaction) =>
             <label>Merchant<input value={transaction.merchant} onChange={(event) => updateField("merchant", event.target.value)} required /></label>
             <label>Amount<input type="number" min="0.01" step="0.01" value={transaction.amount || ""} onChange={(event) => updateField("amount", Number(event.target.value))} required /></label>
             <label>Date<input type="date" value={transaction.date} onChange={(event) => updateField("date", event.target.value)} required /></label>
-            <label>Category<select value={transaction.category} onChange={(event) => updateField("category", event.target.value as Category)}>{categories.map((category) => <option key={category} value={category}>{category}</option>)}</select></label>
+            <label>Category 1<CategorySelect value={transaction.category} onChange={(value) => updateField("category", value)} ariaLabel="Receipt Category 1" /></label>
             <label>Category 2<select value={transaction.category2} onChange={(event) => updateField("category2", event.target.value)}>{category2Values.map((category) => <option key={category} value={category}>{category}</option>)}</select></label>
             <label>Type<select value={transaction.type} onChange={(event) => updateField("type", event.target.value as TransactionType)}><option value="expense">Expense</option><option value="income">Income</option></select></label>
             <label>Account<AccountSelect value={transaction.account} onChange={(value) => updateField("account", value)} ariaLabel="Receipt account" /></label>

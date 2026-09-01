@@ -60,7 +60,7 @@ router.post('/', (request, response) => {
   const body = (request.body ?? {}) as TransactionInput
   const type = body.type
   const merchant = typeof body.merchant === 'string' ? body.merchant.trim() : ''
-  const category = typeof body.category === 'string' ? body.category.trim() : ''
+  const category = typeof body.category === 'string' && body.category.trim() ? body.category.trim() : 'Unassigned'
   const date = typeof body.date === 'string' ? body.date.trim() : ''
   const amount = typeof body.amount === 'number' ? body.amount : Number.NaN
   const account = typeof body.account === 'string' && body.account.trim() ? body.account.trim() : 'Unassigned'
@@ -73,8 +73,8 @@ router.post('/', (request, response) => {
     return
   }
 
-  if (!merchant || !category) {
-    response.status(400).json({ error: 'merchant and category are required' })
+  if (!merchant) {
+    response.status(400).json({ error: 'merchant is required' })
     return
   }
 

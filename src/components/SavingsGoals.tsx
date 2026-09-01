@@ -165,7 +165,7 @@ function SavingsGoals({ refreshToken }: { refreshToken: number }) {
       <form className="goal-create-form" onSubmit={createGoal}>
         <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Goal name" required />
         <input type="number" min="0.01" step="0.01" value={targetAmount} onChange={(event) => setTargetAmount(event.target.value)} placeholder="Target amount" required />
-        <input type="date" value={targetDate} onChange={(event) => setTargetDate(event.target.value)} aria-label="Optional target date" />
+        <input type="date" value={targetDate} onChange={(event) => setTargetDate(event.target.value)} aria-label="Target date" />
         <button type="submit" disabled={saving}>{saving ? "Creating..." : "Create Goal"}</button>
       </form>
 

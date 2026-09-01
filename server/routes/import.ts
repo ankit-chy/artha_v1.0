@@ -112,7 +112,7 @@ router.post('/confirm', (request, response) => {
       Number.isFinite(value.amount) &&
       value.amount > 0 &&
       typeof value.category === 'string' &&
-      value.category.trim().length > 0 && value.category.trim().length <= 100 &&
+      value.category.trim().length <= 100 &&
       typeof value.category2 === 'string' &&
       value.category2.trim().length > 0 && value.category2.trim().length <= 100 &&
       typeof value.account === 'string' &&
@@ -161,7 +161,7 @@ router.post('/confirm', (request, response) => {
           type: row.type,
           merchant: row.description.trim(),
           amount: row.amount,
-          category: row.category,
+          category: row.category.trim() || 'Unassigned',
           category2: row.category2.trim(),
           account: storedAccount,
           payment_method: row.payment_method.trim(),
@@ -169,7 +169,7 @@ router.post('/confirm', (request, response) => {
           date: row.date,
         })
         existingByKey.set(key, {
-          ...currentMatch, merchant: row.description.trim(), category: row.category.trim(),
+          ...currentMatch, merchant: row.description.trim(), category: row.category.trim() || 'Unassigned',
           category2: row.category2.trim(), account: storedAccount, payment_method: row.payment_method.trim(),
           comments: row.comments.trim(),
         })
@@ -186,7 +186,7 @@ router.post('/confirm', (request, response) => {
         type: row.type,
         merchant: row.description.trim(),
         amount: row.amount,
-        category: row.category,
+        category: row.category.trim() || 'Unassigned',
         category2: row.category2.trim(),
         account: storedAccount,
         payment_method: row.payment_method.trim(),
@@ -198,7 +198,7 @@ router.post('/confirm', (request, response) => {
         type: row.type,
         merchant: row.description.trim(),
         amount: row.amount,
-        category: row.category,
+        category: row.category.trim() || 'Unassigned',
         category2: row.category2.trim(),
         account: storedAccount,
         payment_method: row.payment_method.trim(),

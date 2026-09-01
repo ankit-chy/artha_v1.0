@@ -17,7 +17,7 @@ function AccountSelect({ value, onChange, ariaLabel, className }: AccountSelectP
       value={value}
       onChange={(event) => onChange(event.target.value)}
     >
-      <option value="">Select account (optional)</option>
+      <option value="">Select account</option>
       {legacyValue && <option value={legacyValue} disabled>{legacyValue}</option>}
       {ACCOUNT_OPTIONS.map((account) => <option key={account} value={account}>{account}</option>)}
     </select>

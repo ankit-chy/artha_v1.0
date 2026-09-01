@@ -772,3 +772,302 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Application layout and shared surfaces */
+.app-shell {
+  width: min(1240px, 100%);
+  padding: 0 24px 48px;
+}
+
+.app-header {
+  min-height: 82px;
+  padding: 10px 0;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 32px;
+}
+
+.brand p {
+  color: var(--text-muted, var(--text));
+  font-size: 14px;
+}
+
+.theme-toggle {
+  width: 42px;
+  padding: 0;
+  font-size: 22px;
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.section-tabs {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  display: flex;
+  gap: 6px;
+  margin: 0 -8px;
+  padding: 12px 8px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.section-tabs button {
+  flex: 0 0 auto;
+  border-color: transparent;
+  background: transparent;
+}
+
+.section-tabs button.active {
+  border-color: var(--accent-border);
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.dashboard-section,
+.transaction-workspace,
+.data-workspace {
+  margin-top: 24px;
+}
+
+.app-section,
+.analytics-card,
+.summary-card,
+.budget-card,
+.goal-card,
+.receipt-preview,
+.restore-preview {
+  background: var(--surface);
+}
+
+.app-section {
+  margin-bottom: 18px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.dashboard-section {
+  margin-bottom: 0;
+}
+
+.summary-card,
+.analytics-card {
+  background: var(--surface);
+}
+
+.transaction-form label,
+.receipt-edit-form label {
+  align-content: start;
+  gap: 6px;
+  color: var(--text-h);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.transaction-form {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+.transaction-form > button {
+  align-self: end;
+}
+
+.transaction-comments-field textarea,
+.preview-comments {
+  width: 100%;
+  border-radius: 7px;
+  font: inherit;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+  align-items: center;
+}
+
+.filters > input,
+.filters > select,
+.filters > button {
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.filters .filter-search,
+.filters .filter-month,
+.filters .filter-payment-method {
+  min-width: 195px;
+}
+
+.transaction-table-wrapper {
+  width: 100%;
+  max-width: 100%;
+  overscroll-behavior-inline: contain;
+}
+
+.transaction-table {
+  table-layout: fixed;
+  background: var(--surface);
+}
+
+.transaction-table th {
+  position: relative;
+  color: var(--text-h);
+  background: var(--surface-secondary);
+}
+
+.transaction-table td {
+  overflow: hidden;
+}
+
+.merchant-cell,
+.merchant-name,
+.transaction-meta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.merchant-name,
+.transaction-meta {
+  display: block;
+  white-space: nowrap;
+}
+
+.transaction-comment {
+  max-width: 100%;
+}
+
+.column-resize-handle {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: -4px;
+  width: 9px;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.column-resize-handle::after {
+  content: "";
+  position: absolute;
+  top: 22%;
+  right: 4px;
+  width: 1px;
+  height: 56%;
+  background: var(--border);
+}
+
+.show-more {
+  display: block;
+  margin: 16px auto 0;
+  min-width: 140px;
+}
+
+.transaction-list-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.transaction-list-footer > div,
+.bulk-actions-primary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reset-columns {
+  margin-left: auto;
+}
+
+.payment-method-card {
+  margin-bottom: 16px;
+}
+
+.payment-method-chart {
+  width: 100%;
+  height: clamp(240px, 32vw, 340px);
+}
+
+.import-section form,
+.receipt-section > form,
+.backup-upload {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.import-section form > select,
+.import-section form > input,
+.receipt-section > form > input {
+  width: auto;
+  flex: 1 1 220px;
+}
+
+.recharts-cartesian-axis-tick-value {
+  fill: var(--text);
+}
+
+.recharts-cartesian-grid line {
+  stroke: var(--border);
+}
+
+.recharts-default-tooltip {
+  color: var(--text-h) !important;
+  border-color: var(--border) !important;
+  background: var(--surface) !important;
+}
+
+@media (pointer: coarse) {
+  .column-resize-handle {
+    display: none;
+  }
+}
+
+@media (max-width: 800px) {
+  .app-shell {
+    padding-inline: 14px;
+  }
+
+  .app-header {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .section-tabs {
+    margin-inline: -6px;
+  }
+
+  .app-section {
+    padding: 16px;
+  }
+
+  .transaction-comments-field {
+    grid-column: 1 / -1;
+  }
+
+  .reset-columns {
+    margin-left: 0;
+  }
+
+  .transaction-list-footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

@@ -11,9 +11,10 @@ const chartColors = ["#7c3aed", "#2563eb", "#0891b2", "#16a34a", "#ca8a04", "#dc
 
 type DashboardProps = {
   refreshToken: number;
+  view: "overview" | "planning";
 };
 
-function Dashboard({ refreshToken }: DashboardProps) {
+function Dashboard({ refreshToken, view }: DashboardProps) {
   const [month, setMonth] = useState(() => getLocalDatePart(7));
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
   const [loading, setLoading] = useState(true);
@@ -46,8 +47,8 @@ function Dashboard({ refreshToken }: DashboardProps) {
     <section id="dashboard" className="dashboard-section">
       <div className="section-heading">
         <div>
-          <h2>Dashboard</h2>
-          <p>Monthly overview of your persisted transactions.</p>
+          <h2>{view === "overview" ? "Overview" : "Planning"}</h2>
+          <p>{view === "overview" ? "Monthly overview of your persisted transactions." : "Budgets, recurring activity, and savings goals."}</p>
         </div>
         <label className="month-selector">
           Month
@@ -55,16 +56,13 @@ function Dashboard({ refreshToken }: DashboardProps) {
         </label>
       </div>
 
-      <SavingsGoals refreshToken={refreshToken} />
-      <RecurringTransactions refreshToken={refreshToken} />
-
       {loading ? (
         <p>Loading dashboard...</p>
       ) : error ? (
         <p role="alert">{error}</p>
       ) : analytics ? (
         <>
-          <div className="summary-grid">
+          {view === "overview" && <><div className="summary-grid">
             <article className="summary-card income-card">
               <span>Total Income</span>
               <strong>{formatCurrency(analytics.totalIncome)}</strong>
@@ -83,13 +81,14 @@ function Dashboard({ refreshToken }: DashboardProps) {
             </article>
           </div>
 
-          <BudgetSection
+          </>}
+
+          {view === "planning" && <BudgetSection
             month={month}
             budgets={analytics.budgetProgress}
             onChanged={() => setBudgetRefreshToken((current) => current + 1)}
-          />
-
-          <div className="analytics-grid">
+          />}
+          {view === "overview" && <><div className="analytics-grid">
             <article className="analytics-card">
               <h3>Expense Distribution</h3>
               {analytics.spendingByCategory.length === 0 ? (
@@ -137,6 +136,25 @@ function Dashboard({ refreshToken }: DashboardProps) {
             </article>
           </div>
 
+          <article className="analytics-card payment-method-card">
+            <h3>Expenses by Payment Method</h3>
+            {analytics.expensesByPaymentMethod.length === 0 ? (
+              <p>No expense data for this month</p>
+            ) : (
+              <div className="payment-method-chart">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={analytics.expensesByPaymentMethod} layout="vertical" margin={{ left: 18, right: 28 }}>
+                    <CartesianGrid strokeDasharray="3 3" horizontal={false} />
+                    <XAxis type="number" tick={{ fontSize: 12 }} />
+                    <YAxis type="category" dataKey="paymentMethod" width={125} tick={{ fontSize: 12 }} />
+                    <Tooltip formatter={(value) => formatCurrency(Number(value))} />
+                    <Bar dataKey="amount" name="Expenses" fill="#7c3aed" radius={[0, 4, 4, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+          </article>
+
           <div className="analytics-grid">
             <article className="analytics-card">
               <h3>Top 5 Expense Categories</h3>
@@ -174,9 +192,11 @@ function Dashboard({ refreshToken }: DashboardProps) {
                 </ul>
               )}
             </article>
-          </div>
+          </div></>}
         </>
       ) : null}
+      {view === "planning" && <RecurringTransactions refreshToken={refreshToken} />}
+      {view === "planning" && <SavingsGoals refreshToken={refreshToken} />}
     </section>
   );
 }

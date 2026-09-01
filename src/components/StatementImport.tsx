@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { api } from "../services/api";
-import { categories, category2Values, paymentMethods, type ImportAction, type ImportPreviewRow, type Transaction } from "../types";
+import { category2Values, paymentMethods, type ImportAction, type ImportPreviewRow, type Transaction } from "../types";
 import AccountSelect from "./AccountSelect";
+import CategorySelect from "./CategorySelect";
 
 function StatementImport({ onConfirmed }: { onConfirmed: (transactions: Transaction[]) => void }) {
   const [file, setFile] = useState<File | null>(null);
@@ -74,7 +75,7 @@ function StatementImport({ onConfirmed }: { onConfirmed: (transactions: Transact
   return (
     <section id="import" className="import-section app-section">
       <h2>Import Statement</h2>
-      <p>Selecting HDFC, KOTAK, or PNB is encouraged, but Account is optional.</p>
+      <p>Selecting HDFC, KOTAK, or PNB is encouraged; Account may also be left blank.</p>
       <form onSubmit={preview}>
         <AccountSelect value={account} ariaLabel="Statement source account" onChange={(value) => {
           setAccount(value);
@@ -110,7 +111,7 @@ function StatementImport({ onConfirmed }: { onConfirmed: (transactions: Transact
                   <td><select aria-label={`Payment method for statement row ${row.rowNumber}`} value={row.payment_method} onChange={(event) => updateRow(row.rowNumber, "payment_method", event.target.value)}>{paymentMethods.map((option) => <option key={option} value={option}>{option}</option>)}</select></td>
                   <td>{row.debit === null ? "—" : `₹${row.debit}`}</td><td>{row.credit === null ? "—" : `₹${row.credit}`}</td>
                   <td>{row.type === "income" ? "Income" : "Expense"}</td><td className={`amount ${row.type}`}>{row.type === "income" ? "+" : "-"}₹{row.amount}</td>
-                  <td><select aria-label={`Category 1 for statement row ${row.rowNumber}`} value={row.category} onChange={(event) => updateRow(row.rowNumber, "category", event.target.value)}>{categories.map((option) => <option key={option} value={option}>{option}</option>)}</select></td>
+                  <td><CategorySelect ariaLabel={`Category 1 for statement row ${row.rowNumber}`} value={row.category} onChange={(value) => updateRow(row.rowNumber, "category", value)} /></td>
                   <td><select aria-label={`Category 2 for statement row ${row.rowNumber}`} value={row.category2} onChange={(event) => updateRow(row.rowNumber, "category2", event.target.value)}>{category2Values.map((option) => <option key={option} value={option}>{option}</option>)}</select></td>
                   <td><textarea className="preview-comments" rows={2} maxLength={2000} aria-label={`Comments for statement row ${row.rowNumber}`} value={row.comments} onChange={(event) => updateRow(row.rowNumber, "comments", event.target.value)} /></td>
                   <td>{row.duplicate ? "Likely duplicate" : "Ready"}</td>
