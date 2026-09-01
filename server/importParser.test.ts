@@ -181,6 +181,34 @@ test('HTTP import duplicates are account-aware and bulk delete is atomic', async
     assert.equal(created.category2, 'Need')
     assert.equal(created.comments, 'Dinner, "office"\nteam')
 
+    const createdId = Number(created.id)
+    const blankClassificationUpdate = await fetch(`${origin}/api/transactions/${createdId}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'income', merchant: 'Edited Store', amount: 125, category: '', category2: 'Saving',
+        date: '2026-07-19', account: '', payment_method: 'Bank Transfer', comments: '',
+      }),
+    })
+    assert.equal(blankClassificationUpdate.status, 200)
+    const blankUpdated = await blankClassificationUpdate.json() as Record<string, unknown>
+    assert.equal(blankUpdated.id, createdId)
+    assert.equal(blankUpdated.account, 'Unassigned')
+    assert.equal(blankUpdated.category, 'Unassigned')
+    assert.equal(blankUpdated.comments, '')
+
+    const legacyCategoryUpdate = await fetch(`${origin}/api/transactions/${createdId}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: 'expense', merchant: 'Example Store', amount: 100, category: 'Food & Dining', category2: 'Need',
+        date: '2026-07-18', account: 'HDFC', payment_method: 'UPI', comments: 'Edited note',
+      }),
+    })
+    assert.equal(legacyCategoryUpdate.status, 200)
+    const legacyUpdated = await legacyCategoryUpdate.json() as Record<string, unknown>
+    assert.equal(legacyUpdated.id, createdId)
+    assert.equal(legacyUpdated.category, 'Food & Dining')
+    assert.equal(legacyUpdated.comments, 'Edited note')
+
     const accountlessManualResponse = await fetch(`${origin}/api/transactions`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -277,17 +305,19 @@ test('HTTP import duplicates are account-aware and bulk delete is atomic', async
       transactionCount: number
       spendingByCategory: Array<{ category: string }>
       expensesByPaymentMethod: Array<{ paymentMethod: string; amount: number }>
+      expensesByCategory2: Array<{ category2: string; amount: number }>
     }
     assert.equal(analytics.transactionCount, 4)
     assert.ok(analytics.spendingByCategory.some((row) => row.category === 'Groceries'))
     assert.ok(analytics.expensesByPaymentMethod.some((row) => row.paymentMethod === 'UPI' && row.amount > 0))
+    assert.ok(analytics.expensesByCategory2.some((row) => row.category2 === 'Need' && row.amount > 0))
 
     const csvResponse = await fetch(`${origin}/api/export/transactions.csv?payment_method=UPI&category2=Need`)
     assert.equal(csvResponse.status, 200)
     const csv = await csvResponse.text()
     assert.match(csv, /Payment Method,Category 1,Category 2/)
-    assert.match(csv, /HDFC,UPI,Groceries,Need,"Dinner, ""office""\nteam"/)
-    const commentSearchCsv = await (await fetch(`${origin}/api/export/transactions.csv?search=office`)).text()
+    assert.match(csv, /HDFC,UPI,Food & Dining,Need,Edited note/)
+    const commentSearchCsv = await (await fetch(`${origin}/api/export/transactions.csv?search=Edited`)).text()
     assert.match(commentSearchCsv, /Example Store/)
 
     const versionOneBackup = {

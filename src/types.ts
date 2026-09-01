@@ -1,14 +1,13 @@
 export const categories = [
   "Groceries",
-  "Food & Dining",
-  "Transport",
+  "Food & Eating Out",
   "Vehicle & Fuel",
   "Bills & Utilities",
   "Housing",
   "Shopping & Personal",
   "Health",
   "Entertainment & Subscriptions",
-  "Travel",
+  "EMI & Loan Repayment",
   "Family & Gifts",
   "Other",
 ] as const;
@@ -97,6 +96,7 @@ export type ImportSummary = {
 
 export type CategoryTotal = { category: string; amount: number };
 export type PaymentMethodTotal = { paymentMethod: string; amount: number };
+export type Category2Total = { category2: string; amount: number };
 
 export type BudgetProgress = {
   budgetId: number | null;
@@ -124,6 +124,7 @@ export type Analytics = {
   transactionCount: number;
   spendingByCategory: CategoryTotal[];
   expensesByPaymentMethod: PaymentMethodTotal[];
+  expensesByCategory2: Category2Total[];
   topExpenseCategories: CategoryTotal[];
   recentTransactions: Transaction[];
   budgetProgress: BudgetProgress[];

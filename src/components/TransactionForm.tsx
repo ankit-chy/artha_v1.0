@@ -1,45 +1,37 @@
 import { useState, type FormEvent } from "react";
 import { api } from "../services/api";
-import { category2Values, paymentMethods, type Transaction, type TransactionType } from "../types";
+import type { Transaction } from "../types";
 import { getLocalDatePart } from "../utils";
-import AccountSelect from "./AccountSelect";
-import CategorySelect from "./CategorySelect";
+import { transactionDraftToInput, type TransactionDraft } from "../transactionDraft";
+import TransactionFields from "./TransactionFields";
+
+const createInitialDraft = (): TransactionDraft => ({
+  type: "expense",
+  amount: "",
+  merchant: "",
+  category: "",
+  date: getLocalDatePart(10),
+  account: "",
+  payment_method: "Unassigned",
+  category2: "Other",
+  comments: "",
+});
 
 function TransactionForm({ onCreated }: { onCreated: (transaction: Transaction) => void }) {
-  const [type, setType] = useState<TransactionType>("expense");
-  const [amount, setAmount] = useState("");
-  const [merchant, setMerchant] = useState("");
-  const [category, setCategory] = useState("");
-  const [date, setDate] = useState(() => getLocalDatePart(10));
-  const [account, setAccount] = useState("");
-  const [paymentMethod, setPaymentMethod] = useState("Unassigned");
-  const [category2, setCategory2] = useState("Other");
-  const [comments, setComments] = useState("");
+  const [draft, setDraft] = useState(createInitialDraft);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!amount || !merchant.trim() || !date) return;
+    if (!draft.amount || !draft.merchant.trim() || !draft.date) return;
     setSubmitting(true);
     setError("");
 
     try {
-      const transaction = await api.transactions.create({
-        type,
-        merchant: merchant.trim(),
-        amount: Number(amount),
-        category: category || "Unassigned",
-        date,
-        account: account.trim() || "Unassigned",
-        payment_method: paymentMethod,
-        category2,
-        comments: comments.trim(),
-      });
+      const transaction = await api.transactions.create(transactionDraftToInput(draft));
       onCreated(transaction);
-      setAmount("");
-      setMerchant("");
-      setComments("");
+      setDraft((current) => ({ ...current, amount: "", merchant: "", comments: "" }));
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Could not add transaction. Please try again.");
     } finally {
@@ -51,22 +43,7 @@ function TransactionForm({ onCreated }: { onCreated: (transaction: Transaction) 
     <section className="app-section">
       <h2>Add Transaction</h2>
       <form className="transaction-form" onSubmit={submit}>
-        <label>Type<select value={type} onChange={(event) => setType(event.target.value as TransactionType)}>
-          <option value="expense">Expense</option>
-          <option value="income">Income</option>
-        </select></label>
-        <label>Merchant<input placeholder="Merchant / Source" value={merchant} onChange={(event) => setMerchant(event.target.value)} required /></label>
-        <label>Amount<input type="number" min="0.01" step="0.01" placeholder="Amount" value={amount} onChange={(event) => setAmount(event.target.value)} required /></label>
-        <label>Account<AccountSelect value={account} onChange={setAccount} ariaLabel="Account" /></label>
-        <label>Payment Method<select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)}>
-          {paymentMethods.map((option) => <option key={option} value={option}>{option}</option>)}
-        </select></label>
-        <label>Category 1<CategorySelect value={category} onChange={setCategory} ariaLabel="Category 1" /></label>
-        <label>Category 2<select value={category2} onChange={(event) => setCategory2(event.target.value)}>
-          {category2Values.map((option) => <option key={option} value={option}>{option}</option>)}
-        </select></label>
-        <label>Date<input type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></label>
-        <label className="transaction-comments-field">Notes / Comments<textarea rows={2} maxLength={2000} placeholder="Add a note" value={comments} onChange={(event) => setComments(event.target.value)} /></label>
+        <TransactionFields value={draft} onChange={(key, value) => setDraft((current) => ({ ...current, [key]: value }))} />
         <button type="submit" disabled={submitting}>{submitting ? "Adding..." : "Add"}</button>
       </form>
       {error && <p role="alert">{error}</p>}

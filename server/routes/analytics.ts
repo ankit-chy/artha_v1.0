@@ -18,6 +18,11 @@ interface PaymentMethodRow {
   amount: number
 }
 
+interface Category2Row {
+  category2: string
+  amount: number
+}
+
 interface BudgetRow {
   id: number
   category: string
@@ -25,8 +30,9 @@ interface BudgetRow {
 }
 
 const standardCategories = [
-  'Groceries', 'Food & Dining', 'Transport', 'Vehicle & Fuel', 'Bills & Utilities', 'Housing',
-  'Shopping & Personal', 'Health', 'Entertainment & Subscriptions', 'Travel', 'Family & Gifts', 'Other',
+  'Groceries', 'Food & Eating Out', 'Vehicle & Fuel', 'Bills & Utilities', 'Housing',
+  'Shopping & Personal', 'Health', 'Entertainment & Subscriptions', 'EMI & Loan Repayment',
+  'Family & Gifts', 'Other',
 ]
 
 const router = Router()
@@ -54,6 +60,14 @@ const getExpensesByPaymentMethod = db.prepare(`
   WHERE type = 'expense' AND date >= ? AND date < ?
   GROUP BY payment_method
   ORDER BY amount DESC, payment_method ASC
+`)
+
+const getExpensesByCategory2 = db.prepare(`
+  SELECT category2, SUM(amount) AS amount
+  FROM transactions
+  WHERE type = 'expense' AND date >= ? AND date < ?
+  GROUP BY category2
+  ORDER BY amount DESC, category2 ASC
 `)
 
 const getRecentTransactions = db.prepare(`
@@ -94,6 +108,10 @@ router.get('/', (request, response) => {
     paymentMethod: row.paymentMethod || 'Unassigned',
     amount: Number(row.amount),
   }))
+  const expensesByCategory2 = (getExpensesByCategory2.all(start, end) as Category2Row[]).map((row) => ({
+    category2: row.category2 || 'Unassigned',
+    amount: Number(row.amount),
+  }))
   const totalIncome = Number(summary.total_income)
   const totalExpenses = Number(summary.total_expenses)
   const budgets = getBudgets.all(month) as BudgetRow[]
@@ -127,6 +145,7 @@ router.get('/', (request, response) => {
     transactionCount: Number(summary.transaction_count),
     spendingByCategory,
     expensesByPaymentMethod,
+    expensesByCategory2,
     topExpenseCategories: spendingByCategory.slice(0, 5),
     recentTransactions: getRecentTransactions.all(start, end),
     budgetProgress,

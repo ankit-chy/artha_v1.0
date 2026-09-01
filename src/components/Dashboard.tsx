@@ -7,7 +7,43 @@ import { api } from "../services/api";
 import type { Analytics } from "../types";
 import { formatCurrency, getLocalDatePart } from "../utils";
 
-const chartColors = ["#7c3aed", "#2563eb", "#0891b2", "#16a34a", "#ca8a04", "#dc2626", "#db2777", "#64748b"];
+const categoryColors = [
+  "var(--chart-category-1)", "var(--chart-category-2)", "var(--chart-category-3)",
+  "var(--chart-category-4)", "var(--chart-category-5)",
+];
+const paymentColors = [
+  "var(--chart-payment-1)", "var(--chart-payment-2)", "var(--chart-payment-3)",
+  "var(--chart-payment-4)", "var(--chart-payment-5)",
+];
+const purposeColors: Record<string, string> = {
+  Need: "var(--chart-need)",
+  Want: "var(--chart-want)",
+  Saving: "var(--chart-saving)",
+  Investment: "var(--chart-investment)",
+  "Loan Repayment": "var(--chart-loan)",
+  Transfer: "var(--chart-transfer)",
+  Other: "var(--chart-other)",
+  Unassigned: "var(--chart-other)",
+};
+
+type BreakdownItem = { label: string; amount: number; color: string };
+
+function BreakdownTable({ items, labelHeading }: { items: BreakdownItem[]; labelHeading: string }) {
+  const total = items.reduce((sum, item) => sum + item.amount, 0);
+
+  return (
+    <div className="analytics-breakdown">
+      <div className="breakdown-header"><span>{labelHeading}</span><span>Amount</span><span>Share</span></div>
+      {items.map((item) => (
+        <div className="breakdown-row" key={item.label}>
+          <span className="breakdown-label"><i style={{ background: item.color }} />{item.label}</span>
+          <strong>{formatCurrency(item.amount)}</strong>
+          <span>{total > 0 ? `${((item.amount / total) * 100).toFixed(1)}%` : "0%"}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 type DashboardProps = {
   refreshToken: number;
@@ -20,6 +56,8 @@ function Dashboard({ refreshToken, view }: DashboardProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [budgetRefreshToken, setBudgetRefreshToken] = useState(0);
+  const monthLabel = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "UTC" })
+    .format(new Date(`${month}-01T00:00:00Z`));
 
   useEffect(() => {
     const controller = new AbortController();
@@ -88,72 +126,44 @@ function Dashboard({ refreshToken, view }: DashboardProps) {
             budgets={analytics.budgetProgress}
             onChanged={() => setBudgetRefreshToken((current) => current + 1)}
           />}
-          {view === "overview" && <><div className="analytics-grid">
-            <article className="analytics-card">
-              <h3>Expense Distribution</h3>
-              {analytics.spendingByCategory.length === 0 ? (
-                <p>No expenses for this month.</p>
-              ) : (
-                <div className="chart-container">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={analytics.spendingByCategory}
-                        dataKey="amount"
-                        nameKey="category"
-                        innerRadius={55}
-                        outerRadius={85}
-                        paddingAngle={2}
-                      >
-                        {analytics.spendingByCategory.map((entry, index) => (
-                          <Cell key={entry.category} fill={chartColors[index % chartColors.length]} />
-                        ))}
-                      </Pie>
-                      <Tooltip formatter={(value) => formatCurrency(Number(value))} />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-            </article>
+          {view === "overview" && <><div className="dashboard-analytics-stack">
+            {(() => {
+              const items = analytics.spendingByCategory.map((entry, index) => ({
+                label: entry.category,
+                amount: entry.amount,
+                color: categoryColors[index % categoryColors.length],
+              }));
+              return <article className="analytics-card category-analytics-card">
+                <h3>Spending by Category</h3><p className="analytics-subtitle">Category 1 · {monthLabel}</p>
+                {items.length === 0 ? <p className="analytics-empty">No expense data for this month</p> : <div className="chart-breakdown-layout">
+                  <div className="chart-container"><ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={items} dataKey="amount" nameKey="label" innerRadius={55} outerRadius={88} paddingAngle={2}>{items.map((item) => <Cell key={item.label} fill={item.color} />)}</Pie><Tooltip formatter={(value) => formatCurrency(Number(value))} /></PieChart></ResponsiveContainer></div>
+                  <BreakdownTable items={items} labelHeading="Category" />
+                </div>}
+              </article>;
+            })()}
 
-            <article className="analytics-card">
-              <h3>Spending by Category</h3>
-              {analytics.spendingByCategory.length === 0 ? (
-                <p>No expenses for this month.</p>
-              ) : (
-                <div className="chart-container">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={analytics.spendingByCategory} margin={{ left: 8, right: 8 }}>
-                      <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                      <XAxis dataKey="category" tick={{ fontSize: 12 }} />
-                      <YAxis tick={{ fontSize: 12 }} />
-                      <Tooltip formatter={(value) => formatCurrency(Number(value))} />
-                      <Bar dataKey="amount" fill="#7c3aed" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-            </article>
+            {(() => {
+              const items = analytics.expensesByCategory2.map((entry) => ({ label: entry.category2, amount: entry.amount, color: purposeColors[entry.category2] ?? purposeColors.Other }));
+              return <article className="analytics-card purpose-analytics-card">
+                <h3>Need, Want & Financial Purpose</h3><p className="analytics-subtitle">Category 2 · {monthLabel}</p>
+                {items.length === 0 ? <p className="analytics-empty">No expense data for this month</p> : <div className="chart-breakdown-layout">
+                  <div className="breakdown-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={items} layout="vertical" margin={{ left: 14, right: 20 }}><CartesianGrid strokeDasharray="3 3" horizontal={false} /><XAxis type="number" tick={{ fontSize: 12 }} /><YAxis type="category" dataKey="label" width={105} tick={{ fontSize: 12 }} /><Tooltip formatter={(value) => formatCurrency(Number(value))} /><Bar dataKey="amount" name="Expenses" radius={[0, 4, 4, 0]}>{items.map((item) => <Cell key={item.label} fill={item.color} />)}</Bar></BarChart></ResponsiveContainer></div>
+                  <BreakdownTable items={items} labelHeading="Purpose" />
+                </div>}
+              </article>;
+            })()}
+
+            {(() => {
+              const items = analytics.expensesByPaymentMethod.map((entry, index) => ({ label: entry.paymentMethod, amount: entry.amount, color: paymentColors[index % paymentColors.length] }));
+              return <article className="analytics-card payment-method-card">
+                <h3>Expenses by Payment Method</h3><p className="analytics-subtitle">{monthLabel}</p>
+                {items.length === 0 ? <p className="analytics-empty">No expense data for this month</p> : <div className="chart-breakdown-layout">
+                  <div className="breakdown-chart"><ResponsiveContainer width="100%" height="100%"><BarChart data={items} layout="vertical" margin={{ left: 18, right: 24 }}><CartesianGrid strokeDasharray="3 3" horizontal={false} /><XAxis type="number" tick={{ fontSize: 12 }} /><YAxis type="category" dataKey="label" width={125} tick={{ fontSize: 12 }} /><Tooltip formatter={(value) => formatCurrency(Number(value))} /><Bar dataKey="amount" name="Expenses" radius={[0, 4, 4, 0]}>{items.map((item) => <Cell key={item.label} fill={item.color} />)}</Bar></BarChart></ResponsiveContainer></div>
+                  <BreakdownTable items={items} labelHeading="Payment Method" />
+                </div>}
+              </article>;
+            })()}
           </div>
-
-          <article className="analytics-card payment-method-card">
-            <h3>Expenses by Payment Method</h3>
-            {analytics.expensesByPaymentMethod.length === 0 ? (
-              <p>No expense data for this month</p>
-            ) : (
-              <div className="payment-method-chart">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={analytics.expensesByPaymentMethod} layout="vertical" margin={{ left: 18, right: 28 }}>
-                    <CartesianGrid strokeDasharray="3 3" horizontal={false} />
-                    <XAxis type="number" tick={{ fontSize: 12 }} />
-                    <YAxis type="category" dataKey="paymentMethod" width={125} tick={{ fontSize: 12 }} />
-                    <Tooltip formatter={(value) => formatCurrency(Number(value))} />
-                    <Bar dataKey="amount" name="Expenses" fill="#7c3aed" radius={[0, 4, 4, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            )}
-          </article>
 
           <div className="analytics-grid">
             <article className="analytics-card">

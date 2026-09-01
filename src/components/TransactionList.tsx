@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type MouseEvent as ReactMouseEvent } from
 import { api } from "../services/api";
 import { categories, category2Values, paymentMethods, type Transaction } from "../types";
 import { downloadFile, filterTransactions, getLocalDatePart } from "../utils";
+import EditTransactionDialog from "./EditTransactionDialog";
 
 type TypeFilter = "all" | "income" | "expense";
 type ColumnKey = "select" | "serial" | "date" | "merchant" | "categories" | "type" | "amount" | "action";
@@ -16,7 +17,7 @@ const defaultColumnWidths: Record<ColumnKey, number> = {
   categories: 190,
   type: 100,
   amount: 130,
-  action: 100,
+  action: 150,
 };
 const minimumColumnWidths: Record<ColumnKey, number> = {
   select: 44,
@@ -26,7 +27,7 @@ const minimumColumnWidths: Record<ColumnKey, number> = {
   categories: 140,
   type: 80,
   amount: 105,
-  action: 88,
+  action: 130,
 };
 
 const getInitialColumnWidths = (): Record<ColumnKey, number> => {
@@ -43,11 +44,12 @@ const getInitialColumnWidths = (): Record<ColumnKey, number> => {
   }
 };
 
-function TransactionList({ transactions, loading, onDeleted, onBulkDeleted }: {
+function TransactionList({ transactions, loading, onDeleted, onBulkDeleted, onUpdated }: {
   transactions: Transaction[];
   loading: boolean;
   onDeleted: (id: number) => void;
   onBulkDeleted: (ids: number[]) => void;
+  onUpdated: (transaction: Transaction) => void;
 }) {
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
@@ -62,6 +64,8 @@ function TransactionList({ transactions, loading, onDeleted, onBulkDeleted }: {
   const [deletingSelected, setDeletingSelected] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [columnWidths, setColumnWidths] = useState(getInitialColumnWidths);
+  const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
+  const [message, setMessage] = useState("");
 
   const accounts = useMemo(() => [...new Set(transactions.map((transaction) => transaction.account))].sort(), [transactions]);
   const availableCategories = useMemo(() => [...new Set([...categories, ...transactions.map((transaction) => transaction.category)])].sort(), [transactions]);
@@ -210,6 +214,7 @@ function TransactionList({ transactions, loading, onDeleted, onBulkDeleted }: {
         <button type="button" className="reset-columns" onClick={() => setColumnWidths({ ...defaultColumnWidths })}>Reset columns</button>
       </div>
       {error && <p role="alert">{error}</p>}
+      {message && <p className="success-message" role="status">{message}</p>}
       {loading ? <p>Loading transactions...</p> : transactions.length === 0 ? <p>No transactions yet.</p> : filteredTransactions.length === 0 ? <p>No transactions match these filters.</p> : (
         <div className="transaction-table-wrapper">
           <table className="transaction-table resizable-table" style={{ width: Math.max(Object.values(columnWidths).reduce((sum, width) => sum + width, 0), 900) }}>
@@ -236,7 +241,7 @@ function TransactionList({ transactions, loading, onDeleted, onBulkDeleted }: {
                 <td className="merchant-cell" title={transaction.merchant}><strong className="merchant-name">{transaction.merchant}</strong><small className="transaction-meta">{transaction.account} · {transaction.payment_method}</small>{transaction.comments && <small className="transaction-comment">{transaction.comments}</small>}</td>
                 <td>{transaction.category}<small className="transaction-meta">{transaction.category2}</small></td><td>{transaction.type === "income" ? "Income" : "Expense"}</td>
                 <td className={`amount ${transaction.type}`}>{transaction.type === "income" ? "+" : "-"}₹{transaction.amount}</td>
-                <td><button type="button" onClick={() => void remove(transaction.id)}>Delete</button></td>
+                <td><div className="row-actions"><button type="button" onClick={() => { setMessage(""); setEditingTransaction(transaction); }}>Edit</button><button type="button" onClick={() => void remove(transaction.id)}>Delete</button></div></td>
               </tr>
             ))}</tbody>
           </table>
@@ -255,6 +260,15 @@ function TransactionList({ transactions, loading, onDeleted, onBulkDeleted }: {
           </div>
         </div>
       )}
+      {editingTransaction && <EditTransactionDialog
+        transaction={editingTransaction}
+        onCancel={() => setEditingTransaction(null)}
+        onUpdated={(updated) => {
+          onUpdated(updated);
+          setEditingTransaction(null);
+          setMessage("Transaction updated");
+        }}
+      />}
     </section>
   );
 }

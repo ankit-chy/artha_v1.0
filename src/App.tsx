@@ -99,6 +99,9 @@ function App() {
             const removed = new Set(ids);
             setTransactions((current) => current.filter((transaction) => !removed.has(transaction.id)));
             markTransactionsChanged();
+          }} onUpdated={(updated) => {
+            setTransactions((current) => current.map((transaction) => transaction.id === updated.id ? updated : transaction));
+            markTransactionsChanged();
           }} />
         </div>}
 

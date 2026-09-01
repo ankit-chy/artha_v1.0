@@ -54,6 +54,8 @@ export const api = {
       requestJson<Transaction[]>("/transactions", { signal }, "Could not load transactions."),
     create: (transaction: TransactionInput) =>
       requestJson<Transaction>("/transactions", jsonOptions("POST", transaction), "Could not add transaction."),
+    update: (id: number, transaction: TransactionInput) =>
+      requestJson<Transaction>(`/transactions/${id}`, jsonOptions("PUT", transaction), "Could not update transaction."),
     remove: (id: number) =>
       requestEmpty(`/transactions/${id}`, { method: "DELETE" }, "Could not delete transaction."),
     removeBulk: (ids: number[]) =>

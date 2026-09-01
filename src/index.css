@@ -14,6 +14,23 @@
   --surface-secondary: #f8f7fa;
   --input-bg: #ffffff;
   --danger: #c93434;
+  --chart-category-1: #3730a3;
+  --chart-category-2: #4338ca;
+  --chart-category-3: #4f46e5;
+  --chart-category-4: #2563eb;
+  --chart-category-5: #0891b2;
+  --chart-need: #16803c;
+  --chart-want: #d97706;
+  --chart-saving: #0f766e;
+  --chart-investment: #2563eb;
+  --chart-loan: #7c3aed;
+  --chart-transfer: #64748b;
+  --chart-other: #737373;
+  --chart-payment-1: #7c3aed;
+  --chart-payment-2: #0891b2;
+  --chart-payment-3: #6d28d9;
+  --chart-payment-4: #0e7490;
+  --chart-payment-5: #475569;
 
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
   --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -64,6 +81,23 @@
   --accent-bg: rgba(192, 132, 252, 0.15);
   --accent-border: rgba(192, 132, 252, 0.5);
   --danger: #f87171;
+  --chart-category-1: #818cf8;
+  --chart-category-2: #6366f1;
+  --chart-category-3: #60a5fa;
+  --chart-category-4: #38bdf8;
+  --chart-category-5: #22d3ee;
+  --chart-need: #4ade80;
+  --chart-want: #fbbf24;
+  --chart-saving: #2dd4bf;
+  --chart-investment: #60a5fa;
+  --chart-loan: #c084fc;
+  --chart-transfer: #94a3b8;
+  --chart-other: #a3a3a3;
+  --chart-payment-1: #c084fc;
+  --chart-payment-2: #22d3ee;
+  --chart-payment-3: #a78bfa;
+  --chart-payment-4: #38bdf8;
+  --chart-payment-5: #94a3b8;
   --shadow: rgba(0, 0, 0, 0.45) 0 10px 24px -8px;
 }
 
